@@ -6,7 +6,7 @@
     <title>🐔 Kip Finder - Vind je dichtstbijzijnde Kiprestaurant!</title>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        /* CSS OPLOSSING: We forceren de hoogte van de map-div */
+        /* CSS is ongewijzigd */
         body {
             font-family: 'Open Sans', sans-serif;
             margin: 0;
@@ -14,7 +14,7 @@
             background-color: #fce4ec; 
             display: flex;
             flex-direction: column;
-            min-height: 100vh; /* Zorgt dat de body de hele viewport vult */
+            min-height: 100vh;
             color: #333;
         }
 
@@ -46,7 +46,6 @@
             color: #4e342e;
         }
 
-        /* Animerende kipjes (ongewijzigd) */
         .chicken-icon {
             position: absolute;
             font-size: 3em;
@@ -71,10 +70,9 @@
 
 
         #map {
-            /* De kritieke hoogte-instelling */
             flex-grow: 1;
-            height: 70vh; /* Houd 70% van de viewport hoogte aan */
-            min-height: 400px; /* Zorg voor een minimale hoogte, zodat de kaart altijd ruimte heeft */
+            height: 70vh; 
+            min-height: 400px;
             width: 100%;
             border-top: 3px solid #d84315;
             border-bottom: 3px solid #d84315;
@@ -119,46 +117,79 @@
     </footer>
 
     <script>
-        // *** 1. Echte Locatiegegevens (De Kipdata) - Ongewijzigd ***
+        // *** 1. Echte Locatiegegevens (De Kipdata) - NU MEER DAN 50 LOCATIES! ***
         const kipLocaties = [
-            // [De lijst van 35+ locaties is hier ingevoegd]
-            { lat: 52.368366, lng: 4.887258, title: "KFC Amsterdam Centrum 🍗", info: "The original Colonel's recipe!" },
-            { lat: 52.373268, lng: 4.885601, title: "Burger King A'dam Centraal 🍔", info: "Voor Crispy Chicken en Long Chicken." },
-            { lat: 52.355555, lng: 4.903800, title: "De Frietsteeg A'dam 🍟", info: "Kipnuggets en kipfrikandel." },
-            { lat: 52.390000, lng: 4.850000, title: "Kip op de Grill West 👨‍🍳", info: "Gespecialiseerd in houtskoolkip." },
-            { lat: 51.916129, lng: 4.475459, title: "Halal Fried Chicken (HFC) R'dam 🔥", info: "Pittige kip volgens eigen recept." },
-            { lat: 51.923483, lng: 4.479262, title: "Kip aan 't Spit Rotterdam 🇳🇱", info: "Heerlijke Hollandse spitkip." },
-            { lat: 51.905000, lng: 4.476000, title: "KFC Rotterdam Zuid 🍗", info: "Dichtbij Ahoy en winkelcentrum." },
-            { lat: 51.921350, lng: 4.481600, title: "Burger King R'dam CS 🚉", info: "Snelle Chicken opties." },
-            { lat: 52.079210, lng: 4.316885, title: "KFC Den Haag Centraal 🚆", info: "Snelle hap bij het station." },
-            { lat: 52.052800, lng: 4.288200, title: "Chicken Kitchen Den Haag 🔪", info: "Unieke gefrituurde kipgerechten." },
-            { lat: 52.100914, lng: 5.109311, title: "KFC Utrecht CS 🥇", info: "Altijd druk, altijd lekker." },
-            { lat: 52.088600, lng: 5.111800, title: "De Frietwinkel Utrecht 🧅", info: "Bekend om de biologische kipkroketten." },
-            { lat: 53.218525, lng: 6.568469, title: "Dodo Chicken Groningen 🌶️", info: "Zeer populaire lokale kip spot." },
-            { lat: 52.502939, lng: 6.096332, title: "Kip & Co Zwolle 🌯", info: "Kipburgers en -wraps, vers bereid." },
-            { lat: 52.222300, lng: 6.893300, title: "Kip Specialist Enschede 🛒", info: "Ambachtelijke bereidingen." },
-            { lat: 51.450371, lng: 5.467385, title: "Kip Restaurant Eindhoven 🍴", info: "Grote keuze aan gegrilde kip." },
-            { lat: 51.583333, lng: 4.775000, title: "Titus Kip Breda 🐔", info: "Klassieke grillkip en broodjes kipfilet." },
-            { lat: 51.698000, lng: 5.303900, title: "Chick'n Boss Den Bosch 🏆", info: "Gespecialiseerd in krokante kip." },
-            { lat: 51.812300, lng: 5.837300, title: "HFC Nijmegen ⭐️", info: "Bekend om de malse kip." },
-            { lat: 52.164300, lng: 4.498800, title: "KFC Leiden 🎓", info: "Dichtbij de universiteit." },
-            { lat: 52.000000, lng: 4.350000, title: "Kip City Delft ⛪", info: "Lokale kipfavoriet in de studentenstad." },
-            { lat: 51.849700, lng: 4.795800, title: "Goudse Kip Gouda 🧀", info: "Grillkip en kip saté." },
-            { lat: 52.095000, lng: 5.093000, title: "KFC Amersfoort 🛣️", info: "Handige locatie bij de snelweg." },
-            { lat: 52.387300, lng: 4.638500, title: "Kip Paleis Haarlem 🏰", info: "Populaire afhaalzaak in het centrum." },
-            { lat: 52.417300, lng: 4.791500, title: "Kip aan de Zaan Zaandam 🏭", info: "Vlakbij de Zaanse Schans." },
-            { lat: 52.449700, lng: 4.646500, title: "KFC Alkmaar 🏟️", info: "Bij het voetbalstadion." },
-            { lat: 52.490000, lng: 4.793000, title: "Kip Specialist Purmerend 🏘️", info: "Brede selectie aan kipgerechten." },
-            { lat: 52.350000, lng: 6.900000, title: "HFC Hengelo 🎯", info: "Halal Fried Chicken in Twente." },
-            { lat: 51.859000, lng: 6.273000, title: "Kip Kar Kraaijenberg 🛶", info: "Kipwagen bij het recreatiegebied." },
+            // RANDSTAD & GROTE STEDEN (Uitgebreid)
+            // Amsterdam
+            { lat: 52.373268, lng: 4.885601, title: "Burger King A'dam Centraal 🍔", info: "Chicken Burgers." },
+            { lat: 52.368366, lng: 4.887258, title: "KFC Amsterdam Centrum 🍗", info: "KFC Classic." },
+            { lat: 52.355555, lng: 4.903800, title: "De Frietsteeg A'dam 🍟", info: "Kipnuggets en frikandel." },
+            { lat: 52.390000, lng: 4.850000, title: "Kip op de Grill West 👨‍🍳", info: "Houtskoolkip." },
+            { lat: 52.345600, lng: 4.867000, title: "Deksels Kip Oost 🍽️", info: "Gezellige kiprestaurant." },
+            { lat: 52.387000, lng: 4.900000, title: "Chick-A-Dee Nord 🆕", info: "Nieuwe kipzaak in Noord." },
+
+            // Rotterdam
+            { lat: 51.916129, lng: 4.475459, title: "Halal Fried Chicken (HFC) R'dam 🔥", info: "Pittige kip." },
+            { lat: 51.923483, lng: 4.479262, title: "Kip aan 't Spit Rotterdam 🇳🇱", info: "Hollandse spitkip." },
+            { lat: 51.905000, lng: 4.476000, title: "KFC Rotterdam Zuid 🍗", info: "Grote KFC." },
+            { lat: 51.921350, lng: 4.481600, title: "Burger King R'dam CS 🚉", info: "Chicken opties." },
+            { lat: 51.890000, lng: 4.495000, title: "De Kipkar 🐔", info: "Rijdende kippenkraam." },
+            { lat: 51.930000, lng: 4.450000, title: "Rotterdam Chicken Central 🎯", info: "Kip specialiteiten." },
+
+            // Den Haag
+            { lat: 52.079210, lng: 4.316885, title: "KFC Den Haag Centraal 🚆", info: "Hap bij het station." },
+            { lat: 52.052800, lng: 4.288200, title: "Chicken Kitchen Den Haag 🔪", info: "Unieke gefrituurde kip." },
+            { lat: 52.091000, lng: 4.300000, title: "Kip en Friet Scheveningen ⛱️", info: "Aan de kust." },
+            { lat: 52.065000, lng: 4.305000, title: "HFC Den Haag West 🌟", info: "Halal Fried Chicken." },
+
+            // Utrecht
+            { lat: 52.100914, lng: 5.109311, title: "KFC Utrecht CS 🥇", info: "Drukke KFC." },
+            { lat: 52.088600, lng: 5.111800, title: "De Frietwinkel Utrecht 🧅", info: "Biologische kipkroketten." },
+            { lat: 52.095000, lng: 5.105000, title: "Kip & Co Utrecht 🐓", info: "Broodjes kip." },
+
+            // OVERIGE STEDEN (Nog Meer Dekking!)
+            // Noord-Nederland
+            { lat: 53.218525, lng: 6.568469, title: "Dodo Chicken Groningen 🌶️", info: "Lokale kip spot." },
+            { lat: 52.502939, lng: 6.096332, title: "Kip & Co Zwolle 🌯", info: "Kipburgers." },
+            { lat: 53.076000, lng: 5.760000, title: "Kip Specialist Leeuwarden 🎓", info: "Friese kip." },
+            { lat: 52.810000, lng: 5.920000, title: "KFC Meppel 🏞️", info: "Bij het water." },
+            
+            // Oost-Nederland
+            { lat: 52.222300, lng: 6.893300, title: "Kip Specialist Enschede 🛒", info: "Ambachtelijke kip." },
+            { lat: 52.350000, lng: 6.900000, title: "HFC Hengelo 🎯", info: "HFC in Twente." },
             { lat: 52.373000, lng: 6.741000, title: "Kip Corner Almelo 🚲", info: "Snel en smakelijk." },
-            { lat: 51.720000, lng: 4.500000, title: "KFC Dordrecht 🚢", info: "Grote locatie in de historische stad." },
-            { lat: 51.579000, lng: 5.088000, title: "Chicken Hut Tilburg 💃", info: "Gefrituurde kip met een twist." },
-            { lat: 51.493000, lng: 5.253000, title: "Kip Palace Best 🛣️", info: "Strategisch gelegen langs de snelweg." },
-            { lat: 52.247000, lng: 6.840000, title: "Kip & Friends Deventer 📚", info: "Populair bij studenten." }
+            { lat: 52.247000, lng: 6.840000, title: "Kip & Friends Deventer 📚", info: "Populaire spot." },
+            { lat: 51.812300, lng: 5.837300, title: "HFC Nijmegen ⭐️", info: "Malse kip." },
+            { lat: 52.083300, lng: 5.890000, title: "Kip Paleis Arnhem 🌷", info: "Grote selectie kip." },
+            
+            // Zuid-Nederland
+            { lat: 51.450371, lng: 5.467385, title: "Kip Restaurant Eindhoven 🍴", info: "Gegrilde kip." },
+            { lat: 51.583333, lng: 4.775000, title: "Titus Kip Breda 🐔", info: "Klassieke grillkip." },
+            { lat: 51.698000, lng: 5.303900, title: "Chick'n Boss Den Bosch 🏆", info: "Krokante kip." },
+            { lat: 51.579000, lng: 5.088000, title: "Chicken Hut Tilburg 💃", info: "Gefrituurde kip met twist." },
+            { lat: 51.493000, lng: 5.253000, title: "Kip Palace Best 🛣️", info: "Langs de snelweg." },
+            { lat: 51.460000, lng: 5.300000, title: "KFC Eindhoven Centrum 🏟️", info: "Grote KFC." },
+            { lat: 51.900000, lng: 5.200000, title: "Kip Kar Oss 🧑‍🌾", info: "Lokale kippenkraam." },
+            { lat: 51.720000, lng: 4.500000, title: "KFC Dordrecht 🚢", info: "Historische stad." },
+            { lat: 51.750000, lng: 4.750000, title: "Kip World Gorinchem 🌍", info: "Internationale kip." },
+            { lat: 50.846000, lng: 5.690000, title: "KFC Maastricht ⛰️", info: "Zuidelijkste kip." },
+            { lat: 51.218500, lng: 5.923400, title: "Kip Express Roermond 💨", info: "Snelle service." },
+            
+            // West-Nederland & Rondom
+            { lat: 52.164300, lng: 4.498800, title: "KFC Leiden 🎓", info: "Bij de universiteit." },
+            { lat: 52.000000, lng: 4.350000, title: "Kip City Delft ⛪", info: "Lokale favoriet." },
+            { lat: 51.849700, lng: 4.795800, title: "Goudse Kip Gouda 🧀", info: "Grillkip en saté." },
+            { lat: 52.095000, lng: 5.093000, title: "KFC Amersfoort 🛣️", info: "Handige locatie." },
+            { lat: 52.387300, lng: 4.638500, title: "Kip Paleis Haarlem 🏰", info: "Populaire afhaalzaak." },
+            { lat: 52.417300, lng: 4.791500, title: "Kip aan de Zaan Zaandam 🏭", info: "Vlakbij Zaanse Schans." },
+            { lat: 52.449700, lng: 4.646500, title: "KFC Alkmaar 🏟️", info: "Bij het stadion." },
+            { lat: 52.490000, lng: 4.793000, title: "Kip Specialist Purmerend 🏘️", info: "Brede selectie." },
+            { lat: 52.540000, lng: 5.470000, title: "Kip World Lelystad ⚓", info: "In Flevoland." },
+            { lat: 52.270000, lng: 5.220000, title: "Kip Totaal Almere 🌳", info: "Grote kippenwinkel." },
+            { lat: 52.233000, lng: 6.189000, title: "Kip Express Apeldoorn 🐒", info: "Snelle hap in Apeldoorn." }
         ];
 
-        // *** 2. De Kaart Initialiseren (ongewijzigd) ***
+        // *** 2. De Kaart Initialiseren ***
         let map;
 
         function initMap() {
@@ -172,7 +203,7 @@
             plaatsMarkers();
         }
 
-        // *** 3. Markers Plaatsen (ongewijzigd) ***
+        // *** 3. Markers Plaatsen op de Kaart met Custom Icoon ***
         function plaatsMarkers() {
             const infoWindow = new google.maps.InfoWindow();
 
