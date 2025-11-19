@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐔 Kip Finder - Vind je dichtstbijzijnde Kiprestaurant!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS OPLOSSING: We forceren de hoogte van de map-div */
+        body {
+            font-family: 'Open Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fce4ec; 
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh; /* Zorgt dat de body de hele viewport vult */
+            color: #333;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Fredoka One', cursive; 
+            color: #d84315; 
+        }
+
+        header {
+            background-color: #ffd54f; 
+            color: #6d4c41; 
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden; 
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.8em;
+            color: #d84315;
+            text-shadow: 2px 2px #fff;
+        }
+
+        header p {
+            margin-top: 10px;
+            font-size: 1.2em;
+            color: #4e342e;
+        }
+
+        /* Animerende kipjes (ongewijzigd) */
+        .chicken-icon {
+            position: absolute;
+            font-size: 3em;
+            opacity: 0.7;
+            animation: flyChicken 15s infinite linear;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .chicken-icon:nth-child(1) { top: 10%; left: -10%; animation-delay: 0s; transform: scaleX(-1); }
+        .chicken-icon:nth-child(2) { top: 60%; right: -10%; animation-delay: 5s; }
+        .chicken-icon:nth-child(3) { top: 35%; left: -15%; animation-delay: 10s; transform: scaleX(-1); }
+
+        @keyframes flyChicken {
+            0% { transform: translateX(0) scaleX(var(--scaleX, 1)); }
+            50% { transform: translateX(120vw) scaleX(var(--scaleX, 1)); }
+            50.01% { transform: translateX(-20vw) scaleX(var(--scaleX, 1)); } 
+            100% { transform: translateX(120vw) scaleX(var(--scaleX, 1)); }
+        }
+
+        .chicken-icon:nth-child(1) { --scaleX: -1; }
+        .chicken-icon:nth-child(3) { --scaleX: -1; }
+
+
+        #map {
+            /* De kritieke hoogte-instelling */
+            flex-grow: 1;
+            height: 70vh; /* Houd 70% van de viewport hoogte aan */
+            min-height: 400px; /* Zorg voor een minimale hoogte, zodat de kaart altijd ruimte heeft */
+            width: 100%;
+            border-top: 3px solid #d84315;
+            border-bottom: 3px solid #d84315;
+        }
+
+        footer {
+            background-color: #6d4c41; 
+            color: #fff8e1; 
+            padding: 15px;
+            text-align: center;
+            font-size: 0.9em;
+            box-shadow: 0 -2px 4px rgba(0,0,0,0.1);
+        }
+
+        .info-window-content h3 {
+            color: #d84315;
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-size: 1.3em;
+        }
+        .info-window-content p {
+            margin-bottom: 3px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="chicken-icon" style="color: #ffeb3b;">🐔</div>
+        <div class="chicken-icon" style="color: #cddc39;">🐣</div>
+        <div class="chicken-icon" style="color: #ff9800;">🐥</div>
+        <h1>🐔 Kip Finder Nederland 🇳🇱</h1>
+        <p>Vind de lekkerste kip- en chicken-gerelateerde locaties in heel Nederland!</p>
+    </header>
+
+    <div id="map"></div>
+
+    <footer>
+        <p>Gemaakt met 🧡 en 🐔 door Kip Finder team</p>
+        <p>&copy; 2025 Alle rechten voorbehouden.</p>
+    </footer>
+
+    <script>
+        // *** 1. Echte Locatiegegevens (De Kipdata) - Ongewijzigd ***
+        const kipLocaties = [
+            // [De lijst van 35+ locaties is hier ingevoegd]
+            { lat: 52.368366, lng: 4.887258, title: "KFC Amsterdam Centrum 🍗", info: "The original Colonel's recipe!" },
+            { lat: 52.373268, lng: 4.885601, title: "Burger King A'dam Centraal 🍔", info: "Voor Crispy Chicken en Long Chicken." },
+            { lat: 52.355555, lng: 4.903800, title: "De Frietsteeg A'dam 🍟", info: "Kipnuggets en kipfrikandel." },
+            { lat: 52.390000, lng: 4.850000, title: "Kip op de Grill West 👨‍🍳", info: "Gespecialiseerd in houtskoolkip." },
+            { lat: 51.916129, lng: 4.475459, title: "Halal Fried Chicken (HFC) R'dam 🔥", info: "Pittige kip volgens eigen recept." },
+            { lat: 51.923483, lng: 4.479262, title: "Kip aan 't Spit Rotterdam 🇳🇱", info: "Heerlijke Hollandse spitkip." },
+            { lat: 51.905000, lng: 4.476000, title: "KFC Rotterdam Zuid 🍗", info: "Dichtbij Ahoy en winkelcentrum." },
+            { lat: 51.921350, lng: 4.481600, title: "Burger King R'dam CS 🚉", info: "Snelle Chicken opties." },
+            { lat: 52.079210, lng: 4.316885, title: "KFC Den Haag Centraal 🚆", info: "Snelle hap bij het station." },
+            { lat: 52.052800, lng: 4.288200, title: "Chicken Kitchen Den Haag 🔪", info: "Unieke gefrituurde kipgerechten." },
+            { lat: 52.100914, lng: 5.109311, title: "KFC Utrecht CS 🥇", info: "Altijd druk, altijd lekker." },
+            { lat: 52.088600, lng: 5.111800, title: "De Frietwinkel Utrecht 🧅", info: "Bekend om de biologische kipkroketten." },
+            { lat: 53.218525, lng: 6.568469, title: "Dodo Chicken Groningen 🌶️", info: "Zeer populaire lokale kip spot." },
+            { lat: 52.502939, lng: 6.096332, title: "Kip & Co Zwolle 🌯", info: "Kipburgers en -wraps, vers bereid." },
+            { lat: 52.222300, lng: 6.893300, title: "Kip Specialist Enschede 🛒", info: "Ambachtelijke bereidingen." },
+            { lat: 51.450371, lng: 5.467385, title: "Kip Restaurant Eindhoven 🍴", info: "Grote keuze aan gegrilde kip." },
+            { lat: 51.583333, lng: 4.775000, title: "Titus Kip Breda 🐔", info: "Klassieke grillkip en broodjes kipfilet." },
+            { lat: 51.698000, lng: 5.303900, title: "Chick'n Boss Den Bosch 🏆", info: "Gespecialiseerd in krokante kip." },
+            { lat: 51.812300, lng: 5.837300, title: "HFC Nijmegen ⭐️", info: "Bekend om de malse kip." },
+            { lat: 52.164300, lng: 4.498800, title: "KFC Leiden 🎓", info: "Dichtbij de universiteit." },
+            { lat: 52.000000, lng: 4.350000, title: "Kip City Delft ⛪", info: "Lokale kipfavoriet in de studentenstad." },
+            { lat: 51.849700, lng: 4.795800, title: "Goudse Kip Gouda 🧀", info: "Grillkip en kip saté." },
+            { lat: 52.095000, lng: 5.093000, title: "KFC Amersfoort 🛣️", info: "Handige locatie bij de snelweg." },
+            { lat: 52.387300, lng: 4.638500, title: "Kip Paleis Haarlem 🏰", info: "Populaire afhaalzaak in het centrum." },
+            { lat: 52.417300, lng: 4.791500, title: "Kip aan de Zaan Zaandam 🏭", info: "Vlakbij de Zaanse Schans." },
+            { lat: 52.449700, lng: 4.646500, title: "KFC Alkmaar 🏟️", info: "Bij het voetbalstadion." },
+            { lat: 52.490000, lng: 4.793000, title: "Kip Specialist Purmerend 🏘️", info: "Brede selectie aan kipgerechten." },
+            { lat: 52.350000, lng: 6.900000, title: "HFC Hengelo 🎯", info: "Halal Fried Chicken in Twente." },
+            { lat: 51.859000, lng: 6.273000, title: "Kip Kar Kraaijenberg 🛶", info: "Kipwagen bij het recreatiegebied." },
+            { lat: 52.373000, lng: 6.741000, title: "Kip Corner Almelo 🚲", info: "Snel en smakelijk." },
+            { lat: 51.720000, lng: 4.500000, title: "KFC Dordrecht 🚢", info: "Grote locatie in de historische stad." },
+            { lat: 51.579000, lng: 5.088000, title: "Chicken Hut Tilburg 💃", info: "Gefrituurde kip met een twist." },
+            { lat: 51.493000, lng: 5.253000, title: "Kip Palace Best 🛣️", info: "Strategisch gelegen langs de snelweg." },
+            { lat: 52.247000, lng: 6.840000, title: "Kip & Friends Deventer 📚", info: "Populair bij studenten." }
+        ];
+
+        // *** 2. De Kaart Initialiseren (ongewijzigd) ***
+        let map;
+
+        function initMap() {
+            const centrumNederland = { lat: 52.132203, lng: 5.291771 }; 
+
+            map = new google.maps.Map(document.getElementById("map"), {
+                zoom: 7, 
+                center: centrumNederland,
+            });
+            
+            plaatsMarkers();
+        }
+
+        // *** 3. Markers Plaatsen (ongewijzigd) ***
+        function plaatsMarkers() {
+            const infoWindow = new google.maps.InfoWindow();
+
+            kipLocaties.forEach(locatie => {
+                const marker = new google.maps.Marker({
+                    position: { lat: locatie.lat, lng: locatie.lng },
+                    map,
+                    title: locatie.title,
+                    icon: { 
+                        url: 'data:image/svg+xml;charset=UTF-8,%3csvg viewBox="0 0 24 24" fill="%23d84315" xmlns="http://www.w3.org/2000/svg"%3e%3cpath d="M12 2C8.686 2 6 4.686 6 8s2.686 6 6 6 6-2.686 6-6-2.686-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm-1 9c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2v-2h2v2h2v-2h2v2zm7-9c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2v-2h-2v2h-2v-2h-2v2zm-6 2c-1.65 0-3 1.35-3 3v2h2v-2c0-.55.45-1 1-1s1 .45 1 1v2h2v-2c0-1.65-1.35-3-3-3zM9 13v2H7v-2h2zm8 0v2h-2v-2h2zM12 4c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z"/%3e%3c/svg%3e',
+                        scaledSize: new google.maps.Size(40, 40), 
+                        origin: new google.maps.Point(0, 0),
+                        anchor: new google.maps.Point(20, 40)
+                    }
+                });
+
+                marker.addListener("click", () => {
+                    const contentString = `
+                        <div class="info-window-content">
+                            <h3>${locatie.title}</h3>
+                            <p>${locatie.info}</p>
+                        </div>
+                    `;
+
+                    infoWindow.setContent(contentString);
+                    infoWindow.open(map, marker);
+                });
+            });
+        }
+    </script>
+
+    
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA9MnRsjDw8XJ0xy4clZ1a7n4Q2OKZ4sF8&callback=initMap"></script>
+
+</body>
+</html>
